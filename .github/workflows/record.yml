@@ -1,0 +1,282 @@
+name: Record the essays
+
+# Makes the recordings that the Listen button on immigranteconomist.com plays.
+#
+#   plan     Has the website's text changed? If so, read every page the way the Listen button does
+#            (tools/extract.js) and work out which pages need a new recording (tools/record.py plan).
+#   record   Record those pages with the voice "George" (tools/record.py make). A big job is shared
+#            between several machines that run at the same time.
+#   publish  Put the new MP3 files and the list (index.json) on the gh-pages branch, then hand that
+#            branch to GitHub Pages, which serves it at https://awdahir.github.io/awdahir-site-audio/
+#            where the player looks. (Settings -> Pages -> Source must be "GitHub Actions". With
+#            "Deploy from a branch: gh-pages" it works too: GitHub then serves the branch by itself.)
+#
+# It runs every hour (a few seconds when nothing has changed), when anything in tools/ changes, and by
+# hand: Actions tab -> "Record the essays" -> Run workflow.
+# The repository is public, so GitHub charges nothing for these machines.
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      again:
+        description: 'Record every page again, even the ones that have not changed'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - 'tools/**'
+      - '.github/workflows/record.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: record
+  cancel-in-progress: false
+
+env:
+  SITE: Awdahir/Awdahir-Site
+  # The voice model (Kokoro v1.0, Apache 2.0 licence). A copy is kept in this repository's Releases
+  # (tag "voice-model") the first time this runs, so the recordings do not depend on the place it came from.
+  MODEL_FROM: https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+  MODEL_SUM: 7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5
+  VOICES_SUM: bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  plan:
+    name: What needs recording
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+      stamp: ${{ steps.look.outputs.stamp }}
+      count: ${{ steps.plan.outputs.count }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - name: Get these tools
+        uses: actions/checkout@v4
+
+      - name: Has the website changed since the last run?
+        id: look
+        run: |
+          # A stamp of everything that decides what is read aloud: every page, the player's code, the styles,
+          # and these tools. Market-data refreshes on the website do not touch any of those.
+          pages=$(gh api "repos/$SITE/git/trees/main?recursive=1" \
+            --jq '.tree[] | select(.path | test("\\.html$|^assets/.*\\.(js|css)$")) | .path + " " + .sha' | sha256sum | cut -c1-16)
+          stamp="$pages-$(git rev-parse HEAD:tools | cut -c1-12)"
+          last=$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/gh-pages/index.json" 2>/dev/null \
+            | python3 -c "import json,sys; print(json.load(sys.stdin).get('site',''))" 2>/dev/null || true)
+          echo "website now: $stamp   last recorded: ${last:-nothing yet}"
+          go=true
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$stamp" = "$last" ]; then go=false; echo "Nothing has changed. Done."; fi
+          echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the hourly check alive
+        # GitHub switches off a timed job in a repository that has had no change for 60 days.
+        run: |
+          age=$(( ( $(date +%s) - $(git log -1 --format=%ct) ) / 86400 ))
+          if [ "$age" -ge 40 ]; then
+            date -u +"%Y-%m-%d" > .github/last-check.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add .github/last-check.txt
+            git commit -q -m "Still checking the website every hour [bot]"
+            git push -q
+          fi
+
+      - name: Get the website
+        if: steps.look.outputs.go == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SITE }}
+          path: site
+
+      - name: Set up Node
+        if: steps.look.outputs.go == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Read every page the way the Listen button does
+        if: steps.look.outputs.go == 'true'
+        run: |
+          npm ci --prefix tools --no-audit --no-fund
+          node tools/extract.js site script.json
+
+      - name: Set up Python
+        if: steps.look.outputs.go == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+
+      - name: Decide what to record
+        if: steps.look.outputs.go == 'true'
+        id: plan
+        run: |
+          pip install --quiet -r tools/requirements.txt
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/gh-pages/index.json" -o index.json 2>/dev/null || echo '{}' > index.json
+          python tools/record.py plan --script script.json --index index.json --out plan.json ${{ inputs.again && '--again' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep a copy of the voice model with this repository
+        if: steps.look.outputs.go == 'true' && steps.plan.outputs.count != '0'
+        run: |
+          if gh release view voice-model >/dev/null 2>&1; then echo "Already kept."; exit 0; fi
+          mkdir -p models
+          curl -fsSL "$MODEL_FROM/kokoro-v1.0.onnx" -o models/kokoro-v1.0.onnx
+          curl -fsSL "$MODEL_FROM/voices-v1.0.bin" -o models/voices-v1.0.bin
+          echo "$MODEL_SUM  models/kokoro-v1.0.onnx" | sha256sum -c -
+          echo "$VOICES_SUM  models/voices-v1.0.bin" | sha256sum -c -
+          gh release create voice-model models/kokoro-v1.0.onnx models/voices-v1.0.bin \
+            --title "Voice model (Kokoro v1.0)" \
+            --notes "A copy of the open voice model the recordings are made with: Kokoro v1.0 by hexgrad, Apache 2.0 licence, in the ONNX form published by the kokoro-onnx project. Kept here so that new recordings can always be made." \
+            || echo "Could not keep a copy this time. The recordings are made from the original."
+
+      - name: Hand the plan to the next steps
+        if: steps.look.outputs.go == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: run
+          path: |
+            script.json
+            plan.json
+          retention-days: 3
+
+  record:
+    name: Record (machine ${{ matrix.shard }})
+    needs: plan
+    if: needs.plan.outputs.go == 'true' && needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    steps:
+      - name: Get these tools
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+
+      - name: Install the voice software
+        run: pip install --quiet -r tools/requirements.txt
+
+      - name: Get the voice model
+        run: |
+          mkdir -p models
+          gh release download voice-model --dir models --clobber 2>/dev/null || {
+            curl -fsSL "$MODEL_FROM/kokoro-v1.0.onnx" -o models/kokoro-v1.0.onnx
+            curl -fsSL "$MODEL_FROM/voices-v1.0.bin" -o models/voices-v1.0.bin
+          }
+          echo "$MODEL_SUM  models/kokoro-v1.0.onnx" | sha256sum -c -
+          echo "$VOICES_SUM  models/voices-v1.0.bin" | sha256sum -c -
+
+      - name: Get the plan
+        uses: actions/download-artifact@v4
+        with:
+          name: run
+
+      - name: Record
+        run: python tools/record.py make --script script.json --plan plan.json --shard ${{ matrix.shard }} --out parts | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand over the recordings
+        uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.shard }}
+          path: parts
+          retention-days: 3
+
+  publish:
+    name: Publish the recordings
+    needs: [plan, record]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - name: Get these tools
+        uses: actions/checkout@v4
+
+      - name: Get the plan
+        uses: actions/download-artifact@v4
+        with:
+          name: run
+
+      - name: Get the new recordings
+        uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+
+      - name: Get the recordings that are already published
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$remote" gh-pages >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch gh-pages "$remote" pages
+          else
+            mkdir pages && git -C pages init --quiet
+          fi
+
+      - name: File the new recordings and bring the list up to date
+        id: file
+        run: |
+          mkdir -p parts
+          python tools/record.py gather --script script.json --plan plan.json --parts parts --site pages --stamp "${{ needs.plan.outputs.stamp }}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish
+        run: |
+          cd pages
+          if [ -d .git ] && git rev-parse HEAD >/dev/null 2>&1 && [ -z "$(git status --porcelain)" ]; then echo "Nothing new to publish."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          # One commit that holds everything, replaced each time. Old recordings do not pile up in the history.
+          git checkout --quiet --orphan fresh
+          git add -A
+          git commit --quiet -m "${{ steps.file.outputs.summary || 'Recordings' }} [bot]"
+          git push --quiet --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" fresh:gh-pages
+          echo "Saved on the gh-pages branch." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Hand the branch to GitHub Pages. These three steps need Settings -> Pages -> Source: "GitHub Actions".
+      # If Pages is set to "Deploy from a branch: gh-pages" instead, they fail harmlessly and GitHub serves
+      # the branch by itself, so a failure here does not fail the run.
+      - name: Remove git's own folder from what is served
+        run: rm -rf pages/.git
+
+      - name: Check that Pages is switched on
+        id: pages
+        continue-on-error: true
+        uses: actions/configure-pages@v5
+
+      - name: Pack the recordings for Pages
+        if: steps.pages.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages
+
+      - name: Serve them
+        if: steps.pages.outcome == 'success'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Say so if Pages is not switched on
+        if: steps.pages.outcome != 'success'
+        run: |
+          echo "GitHub Pages is not set to GitHub Actions for this repository. Open Settings -> Pages and set Source to GitHub Actions (or to Deploy from a branch: gh-pages). The recordings are saved on the gh-pages branch and will be served once that is done." | tee -a "$GITHUB_STEP_SUMMARY"

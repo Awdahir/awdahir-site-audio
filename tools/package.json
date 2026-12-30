@@ -1,0 +1,8 @@
+{
+  "name": "awdahir-site-audio-tools",
+  "private": true,
+  "description": "Reads what the Listen player on immigranteconomist.com would say, page by page.",
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
