@@ -238,7 +238,9 @@ jobs:
         id: file
         run: |
           mkdir -p parts
-          python tools/record.py gather --script script.json --plan plan.json --parts parts --site pages --stamp "${{ needs.plan.outputs.stamp }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          # python3, not python: this job installs no Python of its own, and the machine's own one is only called python3.
+          # (This step needs nothing but Python's standard library.)
+          python3 tools/record.py gather --script script.json --plan plan.json --parts parts --site pages --stamp "${{ needs.plan.outputs.stamp }}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Publish
         run: |
