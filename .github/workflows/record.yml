@@ -8,11 +8,13 @@ name: Record the essays
 #            between several machines that run at the same time.
 #   publish  Put the new MP3 files and the list (index.json) on the gh-pages branch, then hand that
 #            branch to GitHub Pages, which serves it at https://awdahir.github.io/awdahir-site-audio/
-#            where the player looks. (Settings -> Pages -> Source must be "GitHub Actions". With
-#            "Deploy from a branch: gh-pages" it works too: GitHub then serves the branch by itself.)
+#            where the player looks, and check that the new list is the one being served.
+#            (Settings -> Pages -> Source must be "GitHub Actions". With "Deploy from a branch: gh-pages"
+#            it works too: GitHub then serves the branch by itself.)
 #
-# It runs every hour (a few seconds when nothing has changed), when anything in tools/ changes, and by
-# hand: Actions tab -> "Record the essays" -> Run workflow.
+# It is set to run every hour (a few seconds when nothing has changed), when anything in tools/ changes,
+# and by hand: Actions tab -> "Record the essays" -> Run workflow. GitHub starts timed jobs late, sometimes
+# by hours, so "every hour" is the most it can be, not a promise.
 # The repository is public, so GitHub charges nothing for these machines.
 
 on:
@@ -39,6 +41,8 @@ concurrency:
 
 env:
   SITE: Awdahir/Awdahir-Site
+  # Where GitHub Pages serves the recordings: the same address as RECORDINGS in the website's assets/site.js.
+  SERVED: https://awdahir.github.io/awdahir-site-audio
   # The voice model (Kokoro v1.0, Apache 2.0 licence). A copy is kept in this repository's Releases
   # (tag "voice-model") the first time this runs, so the recordings do not depend on the place it came from.
   MODEL_FROM: https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
@@ -72,7 +76,20 @@ jobs:
             | python3 -c "import json,sys; print(json.load(sys.stdin).get('site',''))" 2>/dev/null || true)
           echo "website now: $stamp   last recorded: ${last:-nothing yet}"
           go=true
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$stamp" = "$last" ]; then go=false; echo "Nothing has changed. Done."; fi
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$stamp" = "$last" ]; then
+            go=false
+            # Nothing to record. But is GitHub Pages serving the list that is saved on the gh-pages branch? Now and
+            # then a run cannot hand the recordings to Pages (Dec 30: one run in three). If the two lists differ,
+            # this run goes ahead after all, and its publish step hands the recordings over again.
+            if gh api "repos/$GITHUB_REPOSITORY/contents/index.json?ref=gh-pages" -H "Accept: application/vnd.github.raw" > saved.json 2>/dev/null; then
+              code=$(curl -sL --max-time 30 -o served.json -w '%{http_code}' "$SERVED/index.json?check=$(date +%s)" || true)
+              if [ "$code" = "404" ] || { [ "$code" = "200" ] && ! python3 .github/same-list.py saved.json served.json; }; then
+                go=true
+                echo "The website has not changed, but GitHub Pages is not serving the saved list of recordings (its answer: $code). Handing them over again."
+              fi
+            fi
+            if [ "$go" = "false" ]; then echo "Nothing has changed. Done."; fi
+          fi
           echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
           echo "go=$go" >> "$GITHUB_OUTPUT"
 
@@ -202,7 +219,7 @@ jobs:
     needs: [plan, record]
     if: always() && needs.plan.result == 'success' && needs.plan.outputs.go == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60   # usually two minutes; the room is for three tries at handing over to Pages
     permissions:
       contents: write
       pages: write
@@ -255,7 +272,7 @@ jobs:
           git push --quiet --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" fresh:gh-pages
           echo "Saved on the gh-pages branch." | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # Hand the branch to GitHub Pages. These three steps need Settings -> Pages -> Source: "GitHub Actions".
+      # Hand the branch to GitHub Pages. These steps need Settings -> Pages -> Source: "GitHub Actions".
       # If Pages is set to "Deploy from a branch: gh-pages" instead, they fail harmlessly and GitHub serves
       # the branch by itself, so a failure here does not fail the run.
       - name: Remove git's own folder from what is served
@@ -267,16 +284,61 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Pack the recordings for Pages
+        id: pack
         if: steps.pages.outcome == 'success'
         continue-on-error: true
         uses: actions/upload-pages-artifact@v3
         with:
           path: pages
 
+      # GitHub needs a moment before it can find a pack that has just been uploaded. Asked at once, it can answer
+      # 'No artifacts named "github-pages" were found' and nothing is served (Dec 30: one run in three). So: wait
+      # first, and try up to three times.
+      - name: Give GitHub a moment to file the pack
+        if: steps.pack.outcome == 'success'
+        run: sleep 20
+
       - name: Serve them
-        if: steps.pages.outcome == 'success'
+        id: serve
+        if: steps.pack.outcome == 'success'
         continue-on-error: true
         uses: actions/deploy-pages@v4
+
+      - name: Wait before a second try
+        if: steps.pack.outcome == 'success' && steps.serve.outcome != 'success'
+        run: sleep 60
+
+      - name: Serve them (second try)
+        id: serve2
+        if: steps.pack.outcome == 'success' && steps.serve.outcome != 'success'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before a third try
+        if: steps.pack.outcome == 'success' && steps.serve.outcome != 'success' && steps.serve2.outcome != 'success'
+        run: sleep 120
+
+      - name: Serve them (third try)
+        if: steps.pack.outcome == 'success' && steps.serve.outcome != 'success' && steps.serve2.outcome != 'success'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Check that the new list is the one being served
+        if: steps.pages.outcome == 'success'
+        run: |
+          # Ask the address the player asks. If it does not answer with the list that was just saved, say so
+          # plainly. The run is not failed for it: the next timed check sees the difference and hands the
+          # recordings over again (see "Has the website changed since the last run?" above).
+          for try in $(seq 1 20); do
+            code=$(curl -sL --max-time 30 -o served.json -w '%{http_code}' "$SERVED/index.json?check=$(date +%s)" || true)
+            if [ "$code" = "200" ] && python3 .github/same-list.py pages/index.json served.json; then
+              echo "Served and checked: $SERVED/ answers with this list." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::warning::GitHub Pages is not serving the new list (its last answer: $code). The recordings are safe on the gh-pages branch. The next timed check hands them over again."
+          echo "NOT SERVED YET: GitHub Pages is not answering with the new list (its last answer: $code). The recordings are safe on the gh-pages branch, and the next timed check hands them over again. To do it now: Actions, Record the essays, Run workflow." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Say so if Pages is not switched on
         if: steps.pages.outcome != 'success'
