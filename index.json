@@ -1,0 +1,510 @@
+{
+"version": 1,
+"about": "Recordings of the essays on immigranteconomist.com. files: text fingerprint -> s (seconds), g (making mark), p (page).",
+"voice": "George (Kokoro v1.0, bm_george)",
+"updated": "2027-01-02T02:07:18Z",
+"site": "ff99b749c7aaee70-2fa69af6d78c",
+"problems": {},
+"files": {
+"0dc1cbeefae78262": {
+"s": 166.5,
+"g": "3a1668d9",
+"p": "articles/205-trillion-mirage.html"
+},
+"e2b700e14909fd73": {
+"s": 1037.7,
+"g": "cb3d48d5",
+"p": "articles/adam-smith-should-government-rebalance-the-economy.html"
+},
+"5708fe7c83368cd8": {
+"s": 771.8,
+"g": "0e9e3414",
+"p": "articles/antifragile-25-lessons.html"
+},
+"1871ed3ec2924ce1": {
+"s": 655.4,
+"g": "21fb35fe",
+"p": "articles/antifragile-barbell-strategy.html"
+},
+"3756326fcd34f589": {
+"s": 613.2,
+"g": "5afccf6a",
+"p": "articles/antifragile-stronger-from-storm.html"
+},
+"6915a8c17d95d969": {
+"s": 1454.2,
+"g": "e8ff7507",
+"p": "articles/arrived-in-canada-as-an-adult-oas-cpp-retirement.html"
+},
+"81ddb5ad0678bbc3": {
+"s": 544.4,
+"g": "c1f8ce16",
+"p": "articles/avoiding-predators.html"
+},
+"93e6d73a25582df4": {
+"s": 1377.7,
+"g": "c706d9b7",
+"p": "articles/ayuuto-savings-circle-canada.html"
+},
+"8113e3c871f0e278": {
+"s": 1213.5,
+"g": "2962e012",
+"p": "articles/bitcoin-bottom-is-in-or-weeks-away.html"
+},
+"9a3a33f19585a0bb": {
+"s": 1536.2,
+"g": "58f58d55",
+"p": "articles/buy-hold-bitcoin-safely-canada-etf-platform-wallet.html"
+},
+"4639c05c13d388cb": {
+"s": 1450.5,
+"g": "27d27ae0",
+"p": "articles/buy-us-stocks-from-canada-currency-costs.html"
+},
+"bcd03b1c17f88e35": {
+"s": 1589.8,
+"g": "a6cff633",
+"p": "articles/child-care-alberta-second-paycheck.html"
+},
+"7db263a8e7b807e8": {
+"s": 257.1,
+"g": "4b41f9cc",
+"p": "articles/concentration-risk.html"
+},
+"298da9c146e3d50b": {
+"s": 1518.6,
+"g": "a66bbc17",
+"p": "articles/day-trading-taxes-canada-capital-gains-or-business-income.html"
+},
+"38fd5952135ddc5c": {
+"s": 1519.8,
+"g": "996c75a6",
+"p": "articles/dcf-valuation-step-by-step-adobe.html"
+},
+"683685dffa442c00": {
+"s": 114.9,
+"g": "91a8df9f",
+"p": "articles/debt-snowball-vs-avalanche.html"
+},
+"b21fa0e774c8b745": {
+"s": 153.6,
+"g": "cb64360f",
+"p": "articles/emergency-fund-that-survives.html"
+},
+"607f65ae446d27fe": {
+"s": 539.7,
+"g": "15021e4f",
+"p": "articles/employee-to-investor.html"
+},
+"4235e7eab9487159": {
+"s": 559.7,
+"g": "f6b8feee",
+"p": "articles/financial-infrastructure-crash-course.html"
+},
+"9c7e15037062b56f": {
+"s": 1501.1,
+"g": "49aa6ba5",
+"p": "articles/first-apartment-canada-what-landlords-can-ask.html"
+},
+"1e8033df17a2655a": {
+"s": 130.0,
+"g": "e92abfe6",
+"p": "articles/first-budget-framework.html"
+},
+"95a06f8d61747c88": {
+"s": 1550.9,
+"g": "61b61818",
+"p": "articles/first-tax-return-canada-newcomer-arrival-date.html"
+},
+"42b58c2e2e2339f6": {
+"s": 1198.5,
+"g": "66c7e532",
+"p": "articles/fisher-are-we-repeating-the-1930s.html"
+},
+"7b0843b154eb3ab2": {
+"s": 1180.8,
+"g": "ade5d685",
+"p": "articles/friedman-are-central-banks-doing-too-much.html"
+},
+"8acf0e152f60e8e2": {
+"s": 523.1,
+"g": "487b4d47",
+"p": "articles/generational-wealth-new-country.html"
+},
+"4c07f0e6b656d061": {
+"s": 1631.2,
+"g": "f5a7d749",
+"p": "articles/gig-work-taxes-canada-set-aside.html"
+},
+"8098a05771a6ca67": {
+"s": 1082.2,
+"g": "963456ca",
+"p": "articles/gottman-marriage-and-money.html"
+},
+"92514a08f9477c68": {
+"s": 1446.6,
+"g": "0036beb4",
+"p": "articles/halal-alternatives-to-gics-and-bonds-canada.html"
+},
+"c6c4fcd9407724aa": {
+"s": 1411.3,
+"g": "1fabb118",
+"p": "articles/halal-asset-location-rebalancing-tfsa-rrsp-fhsa.html"
+},
+"1404faf2c7ceafd4": {
+"s": 1551.2,
+"g": "b50112bc",
+"p": "articles/halal-mortgage-canada-real-cost.html"
+},
+"728aadf919275479": {
+"s": 1577.6,
+"g": "7fbe3ad9",
+"p": "articles/halal-real-estate-investing-without-being-a-landlord.html"
+},
+"dcea723aa3d160b6": {
+"s": 1503.4,
+"g": "49eb535d",
+"p": "articles/halal-trading-app-margin-shorting-options.html"
+},
+"40379c38bae3761b": {
+"s": 329.8,
+"g": "680f72be",
+"p": "articles/hard-assets-bid.html"
+},
+"914b0f7bd74bb043": {
+"s": 1091.6,
+"g": "4b892fe6",
+"p": "articles/hayek-what-can-we-learn-from-financial-crises.html"
+},
+"beda3d7a19619d6e": {
+"s": 1316.3,
+"g": "834e4cd5",
+"p": "articles/house-back-home-taxes-math-risks.html"
+},
+"43dd5f9cb1b3aac3": {
+"s": 1443.2,
+"g": "b7a9e5a4",
+"p": "articles/how-dividends-work-in-canada.html"
+},
+"6595f9a0145ac621": {
+"s": 1047.0,
+"g": "5f92ab68",
+"p": "articles/how-great-economists-would-solve-todays-problems.html"
+},
+"f5970c85260304d7": {
+"s": 1406.9,
+"g": "7a944434",
+"p": "articles/how-to-read-a-stock-chart-for-beginners.html"
+},
+"566d40e70a18a730": {
+"s": 5399.7,
+"g": "e1dc7a71",
+"p": "articles/how-to-read-financial-statements.html"
+},
+"ac9ace114033eecc": {
+"s": 509.9,
+"g": "4f187e2e",
+"p": "articles/illusion-of-the-average-balance-sheet.html"
+},
+"d7bdc40aa3e52b80": {
+"s": 403.2,
+"g": "707a95ed",
+"p": "articles/immigrant-money-mindset.html"
+},
+"c6c8dbe692aa3fa7": {
+"s": 170.1,
+"g": "2d044468",
+"p": "articles/index-funds-explained.html"
+},
+"33b009c2664fd4b9": {
+"s": 1443.1,
+"g": "53622e66",
+"p": "articles/insure-immigrant-family-without-whole-life-pitch.html"
+},
+"6c6384562e79cf8e": {
+"s": 1514.8,
+"g": "6cff3a1f",
+"p": "articles/invest-in-relatives-business-halal-canada.html"
+},
+"ac92a5f54f560a4c": {
+"s": 449.1,
+"g": "0d4edfd5",
+"p": "articles/investing-101-graham-felix.html"
+},
+"6aabbba5208e0a75": {
+"s": 1395.2,
+"g": "7cb86a61",
+"p": "articles/is-cashback-halal-credit-cards-canada.html"
+},
+"b3d4dd3ca224f868": {
+"s": 1426.4,
+"g": "d36f9dfd",
+"p": "articles/islamic-will-canada-provincial-law.html"
+},
+"65637e58d61bdfe3": {
+"s": 1214.1,
+"g": "6185e1c2",
+"p": "articles/joan-robinson-why-are-wages-so-low.html"
+},
+"803d3c46285d6998": {
+"s": 1225.7,
+"g": "456d804e",
+"p": "articles/keynes-to-invest-or-not-to-invest.html"
+},
+"de54bf54106257fc": {
+"s": 1121.5,
+"g": "03563d61",
+"p": "articles/knowledge-is-good-higher-education-immigrants.html"
+},
+"ef39d0de4cf34ab2": {
+"s": 1390.1,
+"g": "f64a2901",
+"p": "articles/laid-off-canada-severance-ei-first-30-days.html"
+},
+"3e95132bf613bd84": {
+"s": 167.6,
+"g": "5925953d",
+"p": "articles/letter-to-immigrant-parents.html"
+},
+"9765a2229268ab2f": {
+"s": 1213.5,
+"g": "3750e25f",
+"p": "articles/marshall-is-inequality-inevitable.html"
+},
+"f8d9302d53c4912c": {
+"s": 1227.0,
+"g": "7ed2551f",
+"p": "articles/marx-can-china-become-rich.html"
+},
+"06083eb23a9b291a": {
+"s": 270.1,
+"g": "d96f5a35",
+"p": "articles/meet-the-frugalwoods-lessons.html"
+},
+"145bdfca7b709e87": {
+"s": 451.4,
+"g": "4ff9ae42",
+"p": "articles/newcomers-money-routine.html"
+},
+"bfe0c39e1c278b9e": {
+"s": 1254.4,
+"g": "61934c0b",
+"p": "articles/north-why-are-so-few-countries-prosperous.html"
+},
+"75fc22b8a95a5b1c": {
+"s": 407.0,
+"g": "14612a9c",
+"p": "articles/one-light-day.html"
+},
+"7fdd86a081a6d441": {
+"s": 1435.3,
+"g": "5f8dcef2",
+"p": "articles/pay-for-hajj-from-canada-without-debt.html"
+},
+"f3cf8d6125e10547": {
+"s": 128.7,
+"g": "5c455265",
+"p": "articles/pay-yourself-first.html"
+},
+"d2c870b42da78479": {
+"s": 300.3,
+"g": "0d6d552c",
+"p": "articles/psychology-of-money-lessons.html"
+},
+"5a2ee4398d2f5630": {
+"s": 123.9,
+"g": "a0dd69fb",
+"p": "articles/psychology-of-spending.html"
+},
+"decbb1656fec549f": {
+"s": 1477.8,
+"g": "fa45044e",
+"p": "articles/rank-halal-stocks-momentum-relative-strength.html"
+},
+"70832b6fbb953d86": {
+"s": 1484.9,
+"g": "7141df19",
+"p": "articles/read-your-canadian-pay-stub.html"
+},
+"d93057180ee47e12": {
+"s": 306.8,
+"g": "0caa929d",
+"p": "articles/reading-trend-shifts.html"
+},
+"cdeefa45069421f4": {
+"s": 1069.3,
+"g": "9b27474c",
+"p": "articles/ricardo-do-trade-deficits-matter.html"
+},
+"9db9f5ee5e5e8683": {
+"s": 1185.9,
+"g": "b8cd96bf",
+"p": "articles/schumpeter-what-drives-innovation.html"
+},
+"292e3d6209644792": {
+"s": 459.9,
+"g": "205722dd",
+"p": "articles/side-hustle-to-main-hustle.html"
+},
+"2b3ef216fd08d35a": {
+"s": 565.3,
+"g": "cefaef08",
+"p": "articles/simple-path-to-wealth-explained.html"
+},
+"e777468b31449e99": {
+"s": 1786.1,
+"g": "bc3c28ac",
+"p": "articles/six-mental-models-for-immigrant-wealth.html"
+},
+"100828fdc3d82bf9": {
+"s": 462.4,
+"g": "3b7d6c46",
+"p": "articles/snake-eating-its-tail.html"
+},
+"7b65edd5630f5768": {
+"s": 1238.1,
+"g": "cf363fa3",
+"p": "articles/solow-do-we-face-a-slow-growth-future.html"
+},
+"0b3bfeb73afd6ad7": {
+"s": 389.4,
+"g": "169376a6",
+"p": "articles/survival-budget.html"
+},
+"73964f3677706138": {
+"s": 781.0,
+"g": "208533ad",
+"p": "articles/take-back-your-attention-read-instead-of-scroll.html"
+},
+"b3e8c192b27fcad2": {
+"s": 796.3,
+"g": "8b77a129",
+"p": "articles/the-printing-press-humanitys-greatest-invention.html"
+},
+"859455e0f939ce99": {
+"s": 1097.6,
+"g": "f024c495",
+"p": "articles/time-preference-generational-wealth-immigrant-families.html"
+},
+"877026fabf4ef770": {
+"s": 1409.9,
+"g": "4940b4fa",
+"p": "articles/trading-earnings-season-shares-only.html"
+},
+"152e7857c3bca942": {
+"s": 262.9,
+"g": "f297253e",
+"p": "articles/two-numbers-i-watch.html"
+},
+"2bc4dd176f80c243": {
+"s": 294.1,
+"g": "35e18e41",
+"p": "articles/wealthy-barber-lessons.html"
+},
+"dd46139648e6f455": {
+"s": 1447.1,
+"g": "d0ba9292",
+"p": "articles/what-a-car-really-costs-newcomers-canada.html"
+},
+"299d8ef4494f27ae": {
+"s": 1464.2,
+"g": "c6d30002",
+"p": "articles/what-happens-when-you-press-buy.html"
+},
+"10410521dac94f70": {
+"s": 445.0,
+"g": "6113407b",
+"p": "articles/what-is-money-history.html"
+},
+"74e22b787522569d": {
+"s": 478.1,
+"g": "e59df2f1",
+"p": "articles/why-reading-is-the-ultimate-human-experience.html"
+},
+"25a10d45ef3825c5": {
+"s": 1572.2,
+"g": "f84a5887",
+"p": "articles/zakat-sadaqah-canada-charity-tax-credit-shares.html"
+},
+"27ef08a0177aed24": {
+"s": 592.0,
+"g": "98f4b329",
+"p": "economics-101/glossary.html"
+},
+"2a644a42aa93e302": {
+"s": 716.7,
+"g": "d57cb30d",
+"p": "economics-101/lesson-01-why-do-people-act.html"
+},
+"69fcf7b751422b1d": {
+"s": 760.6,
+"g": "516d0594",
+"p": "economics-101/lesson-02-why-people-value-things-differently.html"
+},
+"8f4c870f792981cd": {
+"s": 751.8,
+"g": "1449a51d",
+"p": "economics-101/lesson-03-time-is-the-one-resource-everyone-spends.html"
+},
+"bcde67c23cbef61d": {
+"s": 774.3,
+"g": "6564dc3f",
+"p": "economics-101/lesson-04-work-leisure-and-production.html"
+},
+"b50a59e21fb22860": {
+"s": 815.3,
+"g": "821652eb",
+"p": "economics-101/lesson-05-why-property-and-ownership-matter.html"
+},
+"e4521e683c50d49c": {
+"s": 787.3,
+"g": "66bf1d36",
+"p": "economics-101/lesson-06-saving-today-capital.html"
+},
+"91f4ee7457d93004": {
+"s": 832.8,
+"g": "12eb7f79",
+"p": "economics-101/lesson-07-knowledge-and-energy.html"
+},
+"6984215cca7ef049": {
+"s": 796.0,
+"g": "7bf12a0e",
+"p": "economics-101/lesson-08-why-trade-benefits-both-sides.html"
+},
+"b8f1003e8ca76110": {
+"s": 841.3,
+"g": "6e05bb45",
+"p": "economics-101/lesson-09-why-money-makes-exchange-easier.html"
+},
+"bb01256d2782d128": {
+"s": 860.8,
+"g": "29414c85",
+"p": "economics-101/lesson-10-what-prices-do.html"
+},
+"1a4044cfe5c53c6e": {
+"s": 862.8,
+"g": "695cf2f1",
+"p": "economics-101/lesson-11-profit-loss-and-entrepreneurship.html"
+},
+"a335b698cafeeadb": {
+"s": 878.4,
+"g": "880bc12c",
+"p": "economics-101/lesson-12-saving-the-future-and-civilization.html"
+},
+"5ddbac19386e017a": {
+"s": 843.3,
+"g": "4ca548be",
+"p": "economics-101/lesson-13-credit-banking-and-interest.html"
+},
+"c2be1f61dcb36699": {
+"s": 871.1,
+"g": "cd0cdb58",
+"p": "economics-101/lesson-14-monetary-expansion-and-business-cycles.html"
+},
+"e3652c99539f28f6": {
+"s": 921.7,
+"g": "d729059d",
+"p": "economics-101/lesson-15-voluntary-exchange-defense-and-civilization.html"
+}
+}
+}
